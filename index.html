@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>وەرگێڕی SRT بۆ کوردیی سۆرانی</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0b1d21" />
+  <style>
+    :root {
+      --bg-1: #061014;
+      --bg-2: #0d2126;
+      --surface: rgba(13, 31, 37, 0.86);
+      --surface-2: #071419;
+      --border: rgba(94, 234, 212, 0.16);
+      --text: #ecfdf5;
+      --muted: #99b8b3;
+      --primary: #14b8a6;
+      --primary-2: #7c3aed;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --danger: #f43f5e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 14%, rgba(20, 184, 166, 0.22), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(124, 58, 237, 0.18), transparent 44%),
+        radial-gradient(circle at 55% 92%, rgba(245, 158, 11, 0.12), transparent 46%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2));
+      padding: 18px;
+    }
+
+    .app {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding: 16px 20px;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+
+    .topbar p {
+      margin: 4px 0 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, rgba(20, 184, 166, 0.2), rgba(245, 158, 11, 0.18));
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      white-space: nowrap;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-bottom: 16px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 11px 8px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(20, 184, 166, 0.28);
+    }
+
+    .panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.4);
+    }
+
+    .panel.active {
+      display: block;
+      animation: fadeIn 0.22s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .field { margin-bottom: 16px; }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 7px;
+      font-size: 0.92rem;
+      color: #d1fae5;
+    }
+
+    input[type="password"],
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 12px 14px;
+      font-size: 0.94rem;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.14);
+    }
+
+    .help {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .dropzone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 30px 18px;
+      border-radius: 17px;
+      border: 2px dashed rgba(20, 184, 166, 0.5);
+      background: rgba(7, 20, 25, 0.72);
+      cursor: pointer;
+      text-align: center;
+      transition: 0.2s ease;
+    }
+
+    .dropzone:hover {
+      border-color: var(--accent);
+      background: rgba(20, 184, 166, 0.08);
+    }
+
+    .dropzone .icon { font-size: 2rem; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button.action {
+      border: none;
+      border-radius: 13px;
+      padding: 12px 18px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    button.action:active { transform: scale(0.98); }
+    button.action:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+      flex: 1;
+      min-width: 170px;
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #032218;
+      flex: 1;
+      min-width: 170px;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-ghost {
+      background: rgba(153, 184, 179, 0.14);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .progress-box {
+      margin-top: 18px;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent), var(--success));
+      transition: width 0.25s ease;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 0.87rem;
+      color: var(--muted);
+    }
+
+    .qa-card {
+      margin-top: 14px;
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      line-height: 1.6;
+    }
+
+    .qa-ok { border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
+    .qa-warn { border-color: rgba(245, 158, 11, 0.5); color: #fcd34d; }
+
+    .details-toggle { margin-top: 14px; }
+    .details-toggle summary { cursor: pointer; color: var(--muted); font-size: 0.85rem; }
+
+    .log {
+      margin-top: 8px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      direction: ltr;
+      text-align: left;
+      max-height: 170px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      color: #cbd5e1;
+    }
+
+    .status-line {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      color: #5eead4;
+      min-height: 22px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: #d1fae5;
+    }
+
+    .paste-area, .preview-area {
+      min-height: 180px;
+      direction: ltr;
+      text-align: left;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.83rem;
+    }
+
+    .compare-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-left: 4px;
+    }
+
+    .compare-item {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .compare-meta {
+      font-size: 0.78rem;
+      color: var(--accent);
+      direction: ltr;
+      text-align: left;
+      margin-bottom: 6px;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .compare-src {
+      direction: ltr;
+      text-align: left;
+      color: var(--muted);
+      font-size: 0.84rem;
+      white-space: pre-wrap;
+    }
+
+    .compare-dst {
+      direction: rtl;
+      text-align: right;
+      color: var(--text);
+      font-size: 0.92rem;
+      white-space: pre-wrap;
+    }
+
+    @media (max-width: 640px) {
+      .tabs { grid-template-columns: repeat(2, 1fr); }
+      .compare-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div>
+        <h1>وەرگێڕی SRT بۆ کوردیی سۆرانی</h1>
+        <p>وەرگێڕانی هاوکات • دابەشکردنی زیرەک • پشکنینی خۆکار</p>
+      </div>
+      <div class="pill" id="blockBadge">0 بلۆک</div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="upload">١. وەرگێڕان</button>
+      <button class="tab-btn" data-tab="style">٢. شێوەزار</button>
+      <button class="tab-btn" data-tab="api">٣. API و مۆدێل</button>
+      <button class="tab-btn" data-tab="preview">٤. بەراورد و داگرتن</button>
+    </div>
+
+    <!-- ١. وەرگێڕان -->
+    <section class="panel active" id="tab-upload">
+      <div class="field">
+        <label>بارکردنی فایلی ژێرنووس (.srt / .vtt)</label>
+        <label class="dropzone" for="srtInput">
+          <div class="icon">🎞️</div>
+          <div id="dropTitle">کلیک بکە بۆ هەڵبژاردنی فایلی <strong>.srt</strong> یان <strong>.vtt</strong></div>
+          <div class="help" id="dropMeta">کات و ڕیزبەندی بە بێ دەستکاری دەمێننەوە</div>
+        </label>
+        <input type="file" id="srtInput" accept="*/*,.srt,.vtt,.txt" style="display:none" />
+      </div>
+
+      <details class="details-toggle">
+        <summary>یان لکاندنی دەقی SRT بە دەست</summary>
+        <div class="field" style="margin-top:10px">
+          <textarea id="pasteSrt" class="paste-area" placeholder="1&#10;00:00:01,000 --> 00:00:03,000&#10;Hello world"></textarea>
+          <div class="actions">
+            <button class="action btn-ghost" id="loadPasteBtn" type="button">خوێندنەوەی دەقەکە</button>
+          </div>
+        </div>
+      </details>
+
+      <label class="check-row">
+        <input type="checkbox" id="autoDownloadChk" checked />
+        دوای تەواوبوون یەکسەر فایلی کوردییەکە دابگرە
+      </label>
+
+      <label class="check-row">
+        <input type="checkbox" id="reviewChk" checked />
+        پێداچوونەوەی کوردییەکە (کوالێتی باشتر، بەڵام هێواشتر)
+      </label>
+
+      <div class="actions">
+        <button class="action btn-primary" id="startBtn" disabled>دەستپێکردنی وەرگێڕان</button>
+        <button class="action btn-danger" id="stopBtn" disabled>وەستاندن</button>
+        <button class="action btn-ghost" id="clearBtn" type="button">پاککردنەوە</button>
+        <button class="action btn-ghost" id="retryMissingBtn" type="button" disabled>دووبارە وەرگێڕانی ماوەکان</button>
+      </div>
+
+      <div class="progress-box">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="stats">
+        <span id="statusLabel">ئامادەیە</span>
+        <span id="progressLabel">0 / 0</span>
+      </div>
+
+      <div class="qa-card" id="qaBox" style="display:none"></div>
+
+      <details class="details-toggle">
+        <summary>لۆگی تەکنیکی</summary>
+        <div class="log" id="logBox">Ready.</div>
+      </details>
+    </section>
+
+    <!-- ٢. شێوەزار -->
+    <section class="panel" id="tab-style">
+      <div class="field">
+        <label for="dialectSelect">شێوەزار و تۆنی وەرگێڕان</label>
+        <select id="dialectSelect">
+          <option value="natural_spoken" selected>سۆرانیی گفتوگۆی پاراو و سروشتی (پێشنیارکراو)</option>
+          <option value="anime_drama">تایبەت بە ئەنیمێ و دراما (دەربڕینی زیندوو)</option>
+          <option value="literary_formal">فەرمی و ئەدەبیی ڕێک</option>
+          <option value="historical_epic">مێژوویی و حەماسی</option>
+        </select>
+        <div class="help">وەرگێڕان بە مانای ڕستە و دەربڕینی کوردی دەبێت، نەک پیت‌بەپیت یان وشەی وشکی ماشێنی.</div>
+      </div>
+
+      <div class="field">
+        <label for="glossaryInput">فەرهەنگی وشە جێگیرەکان (اختیاری)</label>
+        <textarea id="glossaryInput" rows="5" placeholder="هەر دێڕێک بە شێوەی: ئینگلیزی = کوردی&#10;Conan = کۆنان&#10;Libero = لیبرۆ"></textarea>
+        <div class="help">بۆ ئەوەی ناوی کەسایەتی و زاراوەکان نەگۆڕێن (تەنیا ئەو ناوانە دەنێردرێن کە لە باچەکەدا هەن بۆ خێرایی).</div>
+      </div>
+
+      <div class="actions">
+        <button class="action btn-primary" id="saveStyleBtn" type="button">پاشەکەوتکردنی شێوەزار</button>
+      </div>
+      <div class="status-line" id="styleSavedMsg"></div>
+    </section>
+
+    <!-- ٣. API و مۆدێل -->
+    <section class="panel" id="tab-api">
+      <div class="field">
+        <label for="apiKey">کلیلی Google Gemini API</label>
+        <input type="password" id="apiKey" placeholder="کلیلەکەت لێرە دابنێ" autocomplete="off" />
+        <div class="help">لە وێبگەڕەکەت پاشەکەوت دەکرێت و تەنیا بۆ Google دەنێردرێت.</div>
+      </div>
+
+      <div class="field">
+        <label for="modelSelect">مۆدێل</label>
+        <select id="modelSelect">
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (خێراترین)</option>
+          <option value="gemini-3.6-flash">gemini-3.6-flash (هاوسەنگ)</option>
+          <option value="gemini-3.8-flash" selected>gemini-3.8-flash (باشترین کوالێتی، هێواشتر)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="batchSize">ژمارەی بلۆک لە هەر باچێکدا</label>
+        <input type="number" id="batchSize" min="10" max="100" value="50" />
+        <div class="help">٥٠ پێشنیار دەکرێت.</div>
+      </div>
+      <div class="field">
+        <label for="concurrency">چەند باچ بەیەکەوە وەربگێڕدرێت</label>
+        <input type="number" id="concurrency" min="1" max="8" value="4" />
+        <div class="help">ئەگەر هەڵەی 429 دەرکەوت، کەمی بکەرەوە بۆ ١ یان ٢.</div>
+      </div>
+
+      <div class="actions">
+        <button class="action btn-primary" id="saveApiBtn" type="button">پاشەکەوتکردن</button>
+        <button class="action btn-ghost" id="testApiBtn" type="button">تاقیکردنەوەی مۆدێل و کلیل</button>
+      </div>
+      <div class="status-line" id="apiStatusMsg"></div>
+    </section>
+
+    <!-- ٤. بەراورد و داگرتن -->
+    <section class="panel" id="tab-preview">
+      <div class="field">
+        <label>پێشبینینی بەراوردکاری (ڕەسەن ↔ کوردی)</label>
+        <div class="compare-list" id="compareList">
+          <div class="help">دوای دەستپێکردن یان تەواوبوونی وەرگێڕان لێرە دەردەکەوێت.</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="action btn-success" id="downloadBtn" disabled>داگرتنی فایلی (.srt)</button>
+        <button class="action btn-ghost" id="copyBtn" disabled>کۆپیکردنی SRT</button>
+      </div>
+
+      <details class="details-toggle">
+        <summary>دەقی تەواوی SRT</summary>
+        <textarea id="previewArea" class="preview-area" readonly style="margin-top:10px"></textarea>
+      </details>
+    </section>
+  </div>
+
+  <script>
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const panels = document.querySelectorAll('.panel');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        panels.forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    const apiKeyEl = document.getElementById('apiKey');
+    const modelEl = document.getElementById('modelSelect');
+    const batchEl = document.getElementById('batchSize');
+    const dialectEl = document.getElementById('dialectSelect');
+    const glossaryEl = document.getElementById('glossaryInput');
+    const autoDownloadChk = document.getElementById('autoDownloadChk');
+
+    const saveApiBtn = document.getElementById('saveApiBtn');
+    const testApiBtn = document.getElementById('testApiBtn');
+    const apiStatusMsg = document.getElementById('apiStatusMsg');
+    const saveStyleBtn = document.getElementById('saveStyleBtn');
+    const styleSavedMsg = document.getElementById('styleSavedMsg');
+
+    const srtInput = document.getElementById('srtInput');
+    const dropTitle = document.getElementById('dropTitle');
+    const dropMeta = document.getElementById('dropMeta');
+    const pasteSrt = document.getElementById('pasteSrt');
+    const loadPasteBtn = document.getElementById('loadPasteBtn');
+
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const retryMissingBtn = document.getElementById('retryMissingBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const copyBtn = document.getElementById('copyBtn');
+
+    const progressFill = document.getElementById('progressFill');
+    const statusLabel = document.getElementById('statusLabel');
+    const progressLabel = document.getElementById('progressLabel');
+    const blockBadge = document.getElementById('blockBadge');
+    const qaBox = document.getElementById('qaBox');
+    const logBox = document.getElementById('logBox');
+    const previewArea = document.getElementById('previewArea');
+    const compareList = document.getElementById('compareList');
+
+    let parsedBlocks = [];
+    let translatedBlocks = [];
+    let fileName = 'translated_ku.srt';
+    let abortCtrl = null;
+    let running = false;
+
+    const savedKey = localStorage.getItem('gemini_srt_key');
+    if (savedKey) apiKeyEl.value = savedKey;
+    const savedModel = localStorage.getItem('gemini_srt_model');
+    if ([...modelEl.options].some(o => o.value === savedModel)) modelEl.value = savedModel;
+    const savedBatch = localStorage.getItem('gemini_srt_batch2');
+    const concEl = document.getElementById('concurrency');
+    concEl.value = localStorage.getItem('gemini_srt_conc') || 4;
+    if (savedBatch) batchEl.value = savedBatch;
+    const savedDialect = localStorage.getItem('gemini_srt_dialect');
+    if (savedDialect) dialectEl.value = savedDialect;
+    const savedGlossary = localStorage.getItem('gemini_srt_glossary');
+    if (savedGlossary) glossaryEl.value = savedGlossary;
+    const savedAutoDl = localStorage.getItem('gemini_srt_autodl');
+    if (savedAutoDl !== null) autoDownloadChk.checked = savedAutoDl === 'true';
+
+    autoDownloadChk.addEventListener('change', () => {
+      localStorage.setItem('gemini_srt_autodl', String(autoDownloadChk.checked));
+    });
+
+    saveApiBtn.addEventListener('click', () => {
+      localStorage.setItem('gemini_srt_key', apiKeyEl.value.trim());
+      localStorage.setItem('gemini_srt_model', modelEl.value);
+      localStorage.setItem('gemini_srt_batch2', batchEl.value); localStorage.setItem('gemini_srt_conc', concEl.value);
+      apiStatusMsg.textContent = '✓ کلیلی API و مۆدێل پاشەکەوت کران.';
+    });
+
+    saveStyleBtn.addEventListener('click', () => {
+      localStorage.setItem('gemini_srt_dialect', dialectEl.value);
+      localStorage.setItem('gemini_srt_glossary', glossaryEl.value);
+      styleSavedMsg.textContent = '✓ شێوەزار و فەرهەنگ پاشەکەوت کران.';
+    });
+
+    function log(msg) {
+      const t = new Date().toLocaleTimeString();
+      logBox.textContent += `\n[${t}] ${msg}`;
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function fixTime(line) {
+      const m = line.match(/((?:\d+:)?\d{1,2}:\d{2}[.,]\d{1,3})\s*-->\s*((?:\d+:)?\d{1,2}:\d{2}[.,]\d{1,3})/);
+      if (!m) return null;
+      const f = t => {
+        const [hms, ms] = t.split(/[.,]/);
+        const p = hms.split(':');
+        while (p.length < 3) p.unshift('0');
+        return p.map(x => x.padStart(2, '0')).join(':') + ',' + ms.padEnd(3, '0');
+      };
+      return `${f(m[1])} --> ${f(m[2])}`;
+    }
+
+    function parseSRT(content) {
+      const norm = content.replace(/\uFEFF/g, '').replace(/\r\n?/g, '\n').trim();
+      const out = [];
+      for (const chunk of norm.split(/\n\s*\n/)) {
+        if (/^(WEBVTT|NOTE|STYLE|REGION)\b/i.test(chunk.trim()) && !chunk.includes('-->')) continue;
+        const lines = chunk.split('\n').map(l => l.trim()).filter(Boolean);
+        const at = lines.findIndex(l => fixTime(l));
+        if (at < 0) continue;
+        const text = lines.slice(at + 1).join('\n');
+        if (text) out.push({ index: String(out.length + 1), time: fixTime(lines[at]), text });
+      }
+      return out;
+    }
+
+    // ڕاستکردنەوەی ئاراستەی خاڵبەندی لە ڤیدیۆ پلەیەردا
+    function rtl(text) {
+      return text.split('\n').map(line => {
+        if (!/[\u0600-\u06FF]/.test(line)) return line;
+        const head = line.match(/^(\{\\[^}]*\})*/)[0];
+        return head + '\u202B' + line.slice(head.length) + '\u202C';
+      }).join('\n');
+    }
+
+    function buildSRT(blocks) {
+      return blocks.map(b => `${b.index}\n${b.time}\n${rtl(b.text)}`).join('\n\n') + '\n';
+    }
+
+    // Filter glossary to only entries appearing in current batch to reduce payload & increase speed
+    function filterGlossaryForBatch(items) {
+      const raw = glossaryEl.value.trim();
+      if (!raw) return '';
+      const combined = items.map(x => x.text).join(' ').toLowerCase();
+      const kept = [];
+      for (const line of raw.split('\n')) {
+        const trimmed = line.trim();
+        if (!trimmed || !trimmed.includes('=')) continue;
+        const key = trimmed.split('=')[0].trim().toLowerCase();
+        if (key && combined.includes(key)) kept.push(trimmed);
+      }
+      return kept.join('\n');
+    }
+
+    function renderComparison(limitCount) {
+      const count = Math.min(limitCount, translatedBlocks.length);
+      if (!count) {
+        compareList.innerHTML = '<div class="help">هیچ داتایەک بۆ بەراوردکردن نییە.</div>';
+        return;
+      }
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < count; i++) {
+        const orig = parsedBlocks[i];
+        const tr = translatedBlocks[i];
+        const div = document.createElement('div');
+        div.className = 'compare-item';
+        div.innerHTML = `
+          <div class="compare-meta">#${escapeHtml(orig.index)} • ${escapeHtml(orig.time)}</div>
+          <div class="compare-grid">
+            <div class="compare-src">${escapeHtml(orig.text)}</div>
+            <div class="compare-dst">${escapeHtml(tr.text)}</div>
+          </div>
+        `;
+        frag.appendChild(div);
+      }
+      compareList.innerHTML = '';
+      compareList.appendChild(frag);
+    }
+
+    function setLoadedContent(name, content) {
+      abortCtrl?.abort(); abortCtrl = null; running = false; stopBtn.disabled = true;
+      fileName = name.replace(/\.(srt|vtt)$/i, '') + '_ku.srt';
+      parsedBlocks = parseSRT(content);
+      translatedBlocks = [];
+      previewArea.value = '';
+      qaBox.style.display = 'none';
+      downloadBtn.disabled = true;
+      copyBtn.disabled = true;
+      retryMissingBtn.disabled = true;
+      progressFill.style.width = '0%';
+      blockBadge.textContent = `${parsedBlocks.length} بلۆک`;
+      progressLabel.textContent = `0 / ${parsedBlocks.length}`;
+      dropTitle.innerHTML = `فایل: <strong>${escapeHtml(name)}</strong>`;
+      dropMeta.textContent = parsedBlocks.length ? `${parsedBlocks.length} بلۆک خوێندرایەوە` : 'هیچ بلۆکێکی SRT نەدۆزرایەوە';
+      statusLabel.textContent = parsedBlocks.length ? 'ئامادەیە بۆ وەرگێڕان' : 'فایلەکە هەڵەیە';
+      startBtn.disabled = parsedBlocks.length === 0;
+      compareList.innerHTML = '<div class="help">دوای وەرگێڕان بەراوردکاری لێرە دەردەکەوێت.</div>';
+      log(`Loaded ${name} (${parsedBlocks.length} blocks).`);
+    }
+
+    srtInput.addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      setLoadedContent(f.name, await f.text());
+    });
+
+    loadPasteBtn.addEventListener('click', () => {
+      if (!pasteSrt.value.trim()) return;
+      setLoadedContent('pasted.srt', pasteSrt.value);
+    });
+
+    function getDialectRule() {
+      switch (dialectEl.value) {
+        case 'anime_drama':
+          return 'Lively, expressive, natural Sorani Kurdish for anime/drama dialogue.';
+        case 'literary_formal':
+          return 'Refined, grammatically accurate, formal-literary Sorani Kurdish.';
+        case 'historical_epic':
+          return 'Dignified, eloquent, epic Sorani Kurdish for historical narratives.';
+        default:
+          return 'Natural, fluent, everyday spoken Sorani Kurdish.';
+      }
+    }
+
+    testApiBtn.addEventListener('click', async () => {
+      const key = apiKeyEl.value.trim();
+      const model = modelEl.value;
+      if (!key) {
+        apiStatusMsg.textContent = 'تکایە سەرەتا کلیلی API بنووسە.';
+        return;
+      }
+      testApiBtn.disabled = true;
+      apiStatusMsg.textContent = 'لە کاتی تاقیکردنەوەدایە...';
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: 'Reply with OK' }] }],
+            generationConfig: { maxOutputTokens: 10 }
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        localStorage.setItem('gemini_srt_key', key);
+        localStorage.setItem('gemini_srt_model', model);
+        apiStatusMsg.textContent = `✓ کلیل و مۆدێلی ${model} بە سەرکەوتوویی کار دەکەن.`;
+      } catch (err) {
+        apiStatusMsg.textContent = `✗ هەڵە لە تاقیکردنەوە: ${err.message}`;
+      } finally {
+        testApiBtn.disabled = false;
+      }
+    });
+
+    async function translateBatch(apiKey, model, items, context, signal, review = false) {
+      const glossary = filterGlossaryForBatch(items);
+      const system = `Expert Central Kurdish (Sorani, Arabic script) subtitle translator.
+- Style: ${getDialectRule()}
+- Translate the meaning naturally, not word for word. Use correct Sorani letters (ڕ ڵ ۆ ێ ە) and Ezafe.
+- Write as an educated native speaker from Sulaimani or Erbil would really say it. Never copy English word order or idioms.
+- Sorani is verb-final; place clitic pronouns (م، ت، ی، مان، تان، یان) correctly, especially in past transitive verbs.
+- Read neighbouring lines together: a sentence may span several ids. Keep speaker gender, tone and names consistent.
+- Natural examples:
+  "What are you doing here?" => "لێرە چی دەکەیت؟"
+  "I have no idea." => "هیچ ئاگام لێی نییە."
+  "Leave me alone!" => "وازم لێ بهێنە!"
+  "You've got to be kidding me." => "گاڵتەم پێ دەکەیت؟"
+${review ? '- You are now PROOFREADING. Each item has "en" (source) and "ku" (draft). Rewrite "ku" wherever it has wrong grammar, meaning or unnatural phrasing; return the final Kurdish in "text".\n' : ''}- Return every id exactly once. Keep line breaks and tags such as <i> or {\\an8}.
+${glossary ? `- Fixed names:\n${glossary}` : ''}`;
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        signal,
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: system }] },
+          contents: [{ parts: [{ text: `${context ? `Context (do not translate):\n${context}\n\n` : ''}${review ? 'Proofread' : 'Translate'}:\n${JSON.stringify(items)}` }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: { type: 'ARRAY', items: { type: 'OBJECT', properties: { id: { type: 'INTEGER' }, text: { type: 'STRING' } }, required: ['id', 'text'] } },
+            thinkingConfig: { thinkingLevel: 'low' }
+          }
+        })
+      });
+      if (!res.ok) {
+        const e = new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 220)}`);
+        e.status = res.status;
+        throw e;
+      }
+      const cand = (await res.json())?.candidates?.[0];
+      if (cand?.finishReason === 'MAX_TOKENS') throw new Error('Response truncated');
+      const raw = (cand?.content?.parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) throw new Error('Invalid JSON array');
+      return arr;
+    }
+
+    const sleep = (ms, signal) => new Promise((resolve, reject) => {
+      if (signal.aborted) return reject(new DOMException('', 'AbortError'));
+      const t = setTimeout(resolve, ms);
+      signal.addEventListener('abort', () => { clearTimeout(t); reject(new DOMException('', 'AbortError')); }, { once: true });
+    });
+
+    async function translateSafe(apiKey, model, items, context, signal) {
+      for (let attempt = 1; ; attempt++) {
+        try {
+          return await translateBatch(apiKey, model, items, context, signal);
+        } catch (err) {
+          if (err.name === 'AbortError' || [400, 401, 403, 404].includes(err.status)) throw err;
+          log(`Retry ${attempt}: ${err.message}`);
+          if (!err.status && items.length > 10 && attempt >= 2) {
+            const mid = Math.ceil(items.length / 2);
+            const a = await translateSafe(apiKey, model, items.slice(0, mid), context, signal);
+            return a.concat(await translateSafe(apiKey, model, items.slice(mid), context, signal));
+          }
+          if (attempt >= 4) throw err;
+          await sleep((err.status === 429 ? 10000 : 1500) * attempt + Math.random() * 500, signal);
+        }
+      }
+    }
+
+    // پاشەکەوتی پێشکەوتن
+    function progressKey() {
+      const str = JSON.stringify([parsedBlocks.map(b => b.time + b.text), dialectEl.value, glossaryEl.value]);
+      let h = 0;
+      for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
+      return String(h);
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem('gemini_srt_progress', JSON.stringify({ key: progressKey(), texts: translatedBlocks.map(b => b.ok ? b.text : null) }));
+      } catch (e) {}
+    }
+
+    function getMissingIndices() {
+      return parsedBlocks.map((_, i) => i).filter(i => !translatedBlocks[i]?.ok);
+    }
+
+    function syncMissingButton() {
+      retryMissingBtn.disabled = running || !translatedBlocks.length || !getMissingIndices().length;
+    }
+
+    async function run() {
+      const apiKey = apiKeyEl.value.trim();
+      if (!apiKey) {
+        alert('تکایە سەرەتا لە بەشی «٣. API و مۆدێل» کلیلی Gemini دابنێ.');
+        document.querySelector('[data-tab="api"]').click();
+        return;
+      }
+      const model = modelEl.value;
+      const size = Math.max(10, Math.min(100, parseInt(batchEl.value, 10) || 50));
+      const workers = Math.max(1, Math.min(8, parseInt(concEl.value, 10) || 4));
+      localStorage.setItem('gemini_srt_key', apiKey);
+      localStorage.setItem('gemini_srt_model', model);
+
+      const source = parsedBlocks;
+      if (translatedBlocks.length !== source.length) {
+        translatedBlocks = source.map(b => ({ ...b }));
+        try {
+          const saved = JSON.parse(localStorage.getItem('gemini_srt_progress'));
+          if (saved?.key === progressKey()) saved.texts.forEach((t, i) => { if (t) { translatedBlocks[i].text = t; translatedBlocks[i].ok = true; } });
+        } catch (e) {}
+      }
+      const out = translatedBlocks;
+      const ctrl = abortCtrl = new AbortController();
+      running = true;
+      startBtn.disabled = retryMissingBtn.disabled = downloadBtn.disabled = copyBtn.disabled = true;
+      stopBtn.disabled = false;
+      qaBox.style.display = 'none';
+
+      // دێڕە دووبارەکان تەنیا یەکجار وەردەگێڕدرێن
+      const groups = new Map();
+      getMissingIndices().forEach(i => {
+        const t = source[i].text;
+        if (!groups.has(t)) groups.set(t, []);
+        groups.get(t).push(i);
+      });
+      const unique = [...groups.values()];
+      const chunks = [];
+      for (let i = 0; i < unique.length; i += size) chunks.push(unique.slice(i, i + size));
+
+      const update = () => {
+        const done = source.length - getMissingIndices().length;
+        progressFill.style.width = `${Math.round(done / source.length * 100)}%`;
+        progressLabel.textContent = `${done} / ${source.length}`;
+      };
+      update();
+      statusLabel.textContent = 'وەرگێڕان بەردەوامە...';
+      const started = Date.now();
+      let next = 0, fatal = null;
+
+      async function worker() {
+        while (next < chunks.length && !ctrl.signal.aborted) {
+          const chunk = chunks[next++];
+          const first = chunk[0][0];
+          const context = source.slice(Math.max(0, first - 3), first).map(b => b.text.replace(/\n/g, ' ')).join(' / ');
+          let pending = chunk.map((ids, n) => ({ id: n, text: source[ids[0]].text }));
+          try {
+            for (let round = 0; round < 2 && pending.length; round++) {
+              const result = await translateSafe(apiKey, model, pending, context, ctrl.signal);
+              if (ctrl !== abortCtrl) return;
+              for (const item of result) {
+                const ids = chunk[item?.id];
+                const text = typeof item?.text === 'string' ? item.text.trim() : '';
+                if (!ids || !text) continue;
+                if (text === source[ids[0]].text && /[A-Za-z]{2,}\s+[A-Za-z]{2,}/.test(text)) continue;
+                ids.forEach(i => { out[i].text = text; out[i].ok = true; });
+              }
+              pending = pending.filter(p => !out[chunk[p.id][0]].ok);
+            }
+            if (document.getElementById('reviewChk').checked) {
+              const drafts = chunk.map((ids, n) => ({ id: n, en: source[ids[0]].text, ku: out[ids[0]].text })).filter((d, n) => out[chunk[n][0]].ok);
+              try {
+                const fixed = drafts.length ? await translateBatch(apiKey, model, drafts, context, ctrl.signal, true) : [];
+                if (ctrl !== abortCtrl) return;
+                for (const item of fixed) {
+                  const text = typeof item?.text === 'string' ? item.text.trim() : '';
+                  if (text && chunk[item.id]) chunk[item.id].forEach(i => { if (out[i].ok) out[i].text = text; });
+                }
+              } catch (e) {
+                if (e.name === 'AbortError') throw e;
+                log(`Review skipped: ${e.message}`);
+              }
+            }
+            saveProgress();
+            update();
+          } catch (err) {
+            if (err.name === 'AbortError') return;
+            log(`ERROR: ${err.message}`);
+            if ([400, 401, 403, 404].includes(err.status)) { fatal = err; ctrl.abort(); }
+          }
+        }
+      }
+
+      await Promise.all(Array.from({ length: workers }, worker));
+      if (ctrl !== abortCtrl) return; // پاککرایەوە یان فایلی نوێ بارکرا
+
+      running = false;
+      stopBtn.disabled = true;
+      startBtn.disabled = false;
+      downloadBtn.disabled = copyBtn.disabled = false;
+      previewArea.value = buildSRT(out);
+      renderComparison(out.length);
+      runAutoQA();
+      const left = getMissingIndices().length;
+      const secs = Math.round((Date.now() - started) / 1000);
+      if (fatal) statusLabel.textContent = 'هەڵە لە کلیل یان مۆدێل. لۆگەکە ببینە.';
+      else if (left) statusLabel.textContent = `${left} بلۆک ماوە. دوگمەی دووبارە وەرگێڕان دابگرە.`;
+      else {
+        statusLabel.textContent = `تەواو بوو لە ${secs} چرکەدا.`;
+        if (autoDownloadChk.checked) triggerDownload();
+      }
+    }
+
+    function runAutoQA() {
+      const issues = [];
+      let emptyCount = 0;
+      let tagMismatch = 0;
+      let unchangedCount = 0;
+
+      for (let i = 0; i < parsedBlocks.length; i++) {
+        const src = parsedBlocks[i];
+        const dst = translatedBlocks[i];
+        if (!dst || !dst.text || !dst.text.trim()) {
+          emptyCount++;
+          continue;
+        }
+        if (dst.time !== src.time) issues.push(`تێکچوونی کات لە بلۆکی #${src.index}`);
+        const srcTags = (src.text.match(/<[^>]+>|\{\\[^}]*\}/g) || []).join(',');
+        const dstTags = (dst.text.match(/<[^>]+>|\{\\[^}]*\}/g) || []).join(',');
+        if (srcTags !== dstTags) tagMismatch++;
+        if (dst.text.trim() === src.text.trim() && /[A-Za-z]{3,}/.test(src.text)) unchangedCount++;
+      }
+
+      if (emptyCount) issues.push(`${emptyCount} بلۆکی بەتاڵ`);
+      if (tagMismatch) issues.push(`${tagMismatch} جیاوازیی تاگ`);
+      if (unchangedCount) issues.push(`${unchangedCount} بلۆکی وەرنەگێڕدراو`);
+
+      qaBox.style.display = 'block';
+      if (!issues.length) {
+        qaBox.className = 'qa-card qa-ok';
+        qaBox.textContent = `✓ پشکنینی خۆکار سەرکەوتوو بوو: هەر ${translatedBlocks.length} بلۆک بە کاتی ڕەسەن و بێ هەڵەی پێکهاتە ئامادەن.`;
+      } else {
+        qaBox.className = 'qa-card qa-warn';
+        qaBox.textContent = `⚠ پشکنینی خۆکار تێبینی دۆزیەوە: ${issues.join(' • ')}.`;
+      }
+      log(`QA: ${issues.length ? issues.join('; ') : 'OK'}`);
+      syncMissingButton();
+    }
+
+    function triggerDownload() {
+      const bom = '\uFEFF';
+      const blob = new Blob([bom + buildSRT(translatedBlocks)], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
+
+    startBtn.addEventListener('click', run);
+    retryMissingBtn.addEventListener('click', run);
+
+    stopBtn.addEventListener('click', () => {
+      abortCtrl?.abort();
+    });
+
+    clearBtn.addEventListener('click', () => {
+      abortCtrl?.abort(); abortCtrl = null; running = false; stopBtn.disabled = true;
+      localStorage.removeItem('gemini_srt_progress');
+      parsedBlocks = [];
+      translatedBlocks = [];
+      srtInput.value = '';
+      pasteSrt.value = '';
+      previewArea.value = '';
+      qaBox.style.display = 'none';
+      compareList.innerHTML = '<div class="help">دوای وەرگێڕان بەراوردکاری لێرە دەردەکەوێت.</div>';
+      progressFill.style.width = '0%';
+      progressLabel.textContent = '0 / 0';
+      blockBadge.textContent = '0 بلۆک';
+      statusLabel.textContent = 'ئامادەیە';
+      dropTitle.innerHTML = 'کلیک بکە بۆ هەڵبژاردنی فایلی <strong>.srt</strong> یان <strong>.vtt</strong>';
+      dropMeta.textContent = 'کات و ڕیزبەندی بە بێ دەستکاری دەمێننەوە';
+      startBtn.disabled = true;
+      downloadBtn.disabled = true;
+      copyBtn.disabled = true;
+      retryMissingBtn.disabled = true;
+    });
+
+    downloadBtn.addEventListener('click', triggerDownload);
+
+    copyBtn.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(previewArea.value);
+      copyBtn.textContent = 'کۆپی کرا ✓';
+      setTimeout(() => copyBtn.textContent = 'کۆپیکردنی SRT', 1800);
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
